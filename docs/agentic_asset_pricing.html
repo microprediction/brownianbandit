@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Agentic Asset Pricing and Brownian Races</title>
+  <meta name="description" content="A technical note on budgeted research search and anytime-valid certification of agentic discoveries." />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">brownianbandit</a>
+    <nav>
+      <a href="./index.html">Home</a>
+      <a href="./demos.html">Demos</a>
+      <a href="./applications.html">Applications</a>
+      <a href="./papers.html">Papers</a>
+      <a href="./bibliography.html">Bibliography</a>
+      <a href="https://github.com/microprediction/brownianbandit">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Agentic Asset Pricing and Brownian Races</h1>
+  <p class="subtitle">Working note &middot; December 2026 &middot; Search allocation versus statistical certification</p>
+  <p class="lead">
+    What is the best way to spend a research budget when the output must
+    survive a statistically valid test? Budgeted Brownian races address
+    the allocation problem; Ding, Giesecke, Pan and Pelger's
+    <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418">Agentic Asset Pricing</a>
+    addresses the certification problem. The connection is complementary,
+    but their objectives are not interchangeable.
+  </p>
+
+  <h2>Two clocks and two kinds of evidence</h2>
+  <p>
+    Ding et al. separate unrestricted adaptive exploration from confirmation.
+    At a boundary $T$ they freeze a family of candidates and their scoring
+    and betting rules; information entering registration must predate the
+    boundary, including model training and other information sources.
+    Candidate evidence is accumulated on fresh data. The search is treated
+    as a black box for validity, not assumed to be efficient.
+    This is precisely where a theory of budgeted search can enter.
+  </p>
+  <p>
+    In the <a href="./index.html">Brownian race</a>, the controller pays per
+    unit of active path-time and maximizes the expected maximum of terminal
+    survivors and a fallback. The implemented solver is for independent
+    Brownian paths, a Poissonized population, an expected budget and
+    population-blind irreversible pruning. A research trajectory could
+    represent an agent developing a formula, with its state a noisy proxy
+    for eventual out-of-sample value. Neither a high exploration score nor
+    the terminal winner of that race is itself statistical evidence.
+    The mapping is a modeling hypothesis, not a consequence of either paper.
+  </p>
+  <p>
+    Computation and confirmation have different clocks. More tokens can
+    accelerate formula exploration, but cannot accelerate the arrival of
+    genuinely new market observations. Conversely, computing another
+    registered score on the same day's returns may be cheap, and does not
+    buy another independent observation. The economically relevant
+    carrying costs have to be measured rather than inferred from calendar
+    time alone.
+  </p>
+
+  <h2>Evidence accounts as controlled diffusions</h2>
+  <p>
+    The registered null in Ding et al. is
+    $\mathbb E[X_{i,t+1}\mid\mathcal H_t]\leq 0$ at every origin,
+    with $X$ the registered score and $\mathcal H_t$ the global history.
+    Their linear evidence account starts at one and uses predictable,
+    nonnegative stakes with nonnegative factors:
+  </p>
+  <div class="equation-card">
+    $$E_{i,T}=1,\qquad E_{i,t+1}=E_{i,t}(1+\lambda_{i,t}X_{i,t+1}).$$
+  </div>
+  <p>
+    Under the null this is a nonnegative supermartingale. The discrete
+    construction, rather than a diffusion approximation, supplies the
+    exact guarantee. In a stylized continuous-time model with
+    $dY_i=\mu_i\,dt+\sigma_i\,dW_i$ and $dE_i/E_i=\lambda_i\,dY_i$,
+    It&ocirc;'s formula gives
+  </p>
+  <div class="equation-card">
+    $$d\log E_i =
+    (\lambda_i\mu_i-\tfrac12\lambda_i^2\sigma_i^2)\,dt
+    +\lambda_i\sigma_i\,dW_i.$$
+  </div>
+  <p>
+    This is a controlled race in log evidence. Even under the null
+    $\mu_i=0$, log evidence drifts downward when betting, unlike the
+    driftless Brownian paths of the basic solver. For a fixed positive
+    drift and volatility, unconstrained log-growth optimization gives
+    $\lambda_i=\mu_i/\sigma_i^2$ and growth
+    $\mu_i^2/(2\sigma_i^2)$. A finite-deadline crossing objective need
+    not choose this Kelly stake: Ding et al. explicitly study that
+    distinction (Section 3.8 and Appendix IA.2).
+  </p>
+  <p>
+    The diffusion also suggests why a wavefront based on evidence alone
+    may be insufficient: unknown drifts require posterior or predictive
+    state, and common return shocks produce correlated paths. The paper
+    reports mean pairwise score correlation of 0.50 in confirmation
+    (Section 6.9). Its closure guarantee allows arbitrary dependence;
+    the current Brownian solver does not optimize correlated paths.
+  </p>
+
+  <h2>A different terminal payoff</h2>
+  <p>
+    Let $I$ be the registered family, $M=|I|$, $L$ a proposed list,
+    and $J\subseteq I$ a possible nonempty true-null set. The equal-weight
+    closure in Ding et al. certifies $L$ at level $\alpha$ when
+  </p>
+  <div class="equation-card">
+    $$\frac{1}{|J|}\sum_{i\in J}E_i
+       \geq \frac{f_J(L)}{\alpha}
+       \qquad\text{for every nonempty }J\subseteq I,$$
+  </div>
+  <p>
+    with $f_J(L)=|L\cap J|/\max(1,|L|)$ for false discovery rate
+    (FDR), or $f_J(L)=\mathbf 1\{|L\cap J|>0\}$ for family-wise
+    error rate (FWER). At a common stopping time the expected loss is
+    controlled conditional on registration; the FWER result also covers
+    the union of dated strict lists. This is not a guarantee for an
+    arbitrary retrospective selection of an FDR list.
+  </p>
+  <p>
+    The expected maximum has diminishing pivotal value as competing
+    terminal paths improve. Discovery counts can instead exhibit
+    <em>complementarity</em>. For two registered candidates at
+    $\alpha=0.2$, take terminal evidence $(1,1)$ as a baseline.
+    Raising either account alone to 6 yields no certified discovery:
+    the mean of the two accounts is 3.5, below the necessary family
+    threshold 5 for any nonempty FDR list. Raising both to 6 certifies
+    both: the singleton constraints require only 2.5 and the joint
+    constraint requires 5. Thus the marginal payoff of the second
+    improvement is two discoveries rather than zero. This example uses
+    the exact closure, and also works for ordinary e-BH.
+  </p>
+  <p>
+    Consequently, replacing the terminal maximum with a discovery count
+    does not preserve the concavity and pivotal-value argument underlying
+    the existing solver. An upper-cutoff policy and a Frank&ndash;Wolfe
+    certificate cannot simply be inherited. Other candidates' evidence
+    may matter directly to the continuation value.
+  </p>
+
+  <h2>A proposed budgeted certification problem</h2>
+  <p>
+    Keep the registered family fixed. Suppose acquiring or evaluating a
+    candidate's next score consumes a resource, and let $a_{i,t}\in\{0,1\}$
+    be a predictable decision to activate that evaluation. Let
+    $\lambda_{i,t}=a_{i,t}\ell_{i,t}$ for an admissible predictable stake
+    $\ell_{i,t}$. An inactive account freezes; it is not removed from
+    multiplicity accounting. For a fixed endpoint $U$ one possible
+    optimization under a working alternative law $Q$ is
+  </p>
+  <div class="equation-card">
+    $$\max_\pi\ \mathbb E_Q[V(L_\alpha(E_U))]
+    \quad\text{subject to}\quad
+    \mathbb E_Q\!\left[\sum_{t=T}^{U-1}\sum_{i\in I}
+    c_{i,t}a_{i,t}\right]\leq B.$$
+  </div>
+  <p>
+    Here $c$ is the actual marginal evaluation cost and $V$ could count
+    discoveries, reward distinct mechanisms, or weight candidates by a
+    prespecified economic objective. Counting discoveries alone rewards
+    redundant variants and ignores economic value. A working alternative
+    law can guide allocation; it need not be correct for null validity
+    as long as the actual betting factors remain calibrated under the
+    registered null. Any adaptive rule must use information available
+    before the outcome and conform to the registered design.
+    Post-boundary creation of new hypotheses is a different online
+    multiplicity problem, not covered by the fixed-cohort construction.
+  </p>
+  <p>
+    There is also a simpler special case worth investigating: maximize the
+    probability that at least one individually defensible account reaches
+    a fixed threshold. For independent candidates with independent
+    per-path policies, this takes the familiar form
+    $1-\prod_i(1-p_i)$, where $p_i$ is the probability of a crossing
+    by the deadline. For a common threshold and a Poisson cloud of
+    independent paths it becomes $1-\exp(-m_{\rm hit})$, with
+    $m_{\rm hit}$ the expected number of threshold hits. This is a
+    concave function of hit intensity, offering a tractable
+    obstacle-problem benchmark. The threshold must itself provide
+    multiplicity protection (for example $M/\alpha$ for a fixed family
+    of size $M$); a fixed threshold in a Poissonized model requires
+    its own error-control design. The full closure objective is harder.
+  </p>
+
+  <h2>What should be certified?</h2>
+  <p>
+    The paper's empirical results illustrate the distinction between
+    statistical evidence and useful research. It generates 7,700 formulas,
+    registers 50, and certifies 46 at 10% FDR and 18 at 10% terminal FWER
+    on its primary scale. Yet the strongest account is a bid&ndash;ask
+    bounce effect; only 10 of the 50 associated decile portfolios earn
+    positive returns at 10 basis points per unit of turnover. Only one
+    candidate survives the reported all-input spanning analysis and
+    quote-midpoint check. Those economic and novelty analyses are
+    distinct from the registered test (Sections 5.5, 6.1, 6.7&ndash;6.10).
+    The historical information boundary also rests on an assumption
+    about the actual GPT-4o version used and quarantine of the test
+    period; see footnote 16 and Appendix B.5.
+  </p>
+  <p>
+    For a research allocator the appropriate reward might therefore be
+    incremental predictive content against a strong baseline or economic
+    performance after costs, rather than raw rank correlation or the number
+    of formulas. Such a claim would need its own registered statistic and
+    valid calibration; clipping a return to bound a bet can change its
+    mean-null hypothesis.
+  </p>
+
+  <h2>A small experiment that could distinguish the ideas</h2>
+  <p>
+    Simulate a registered family with latent heterogeneous signal strengths
+    and a shared score factor. Compare equal-budget static thinning,
+    one-shot screening, individual wavefronts and a population-aware
+    policy that values the actual closure. Keep the full registry in
+    every arm and freeze inactive evidence. Measure true and false
+    discoveries, time to first strict certification, cost and discovery
+    diversity. Under a global conditional null, verify error control
+    by repeated simulations; under alternatives, measure power at the
+    same budget. Include a zero-marginal-cost confirmation regime to
+    check whether there is any allocation opportunity at all. This is
+    a proposed experiment, not a result of the current package.
+  </p>
+  <p>
+    The central relationship is thus asymmetric: certification is a
+    constraint on what the allocator may claim, while allocation is a
+    way to improve the power or economic yield attainable under that
+    constraint. In the age of agentic research, both problems matter.
+  </p>
+
+  <h2>References</h2>
+  <p>Ding, X., Giesecke, K., Pan, Y., and Pelger, M. (2026).
+    <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418">Agentic Asset Pricing</a>.
+    December 2026 draft, especially Sections 3, 5&ndash;7 and Appendices A, B and IA.2.</p>
+  <p>Cotton, P. (2026).
+    <a href="./papers.html">Wavefront Pruning in Budgeted Brownian Races</a>.
+    Working manuscript and <a href="https://github.com/microprediction/brownianbandit">numerical implementation</a>.</p>
+  <p>Xu, Z., and Ramdas, A. (2025).
+    <a href="https://arxiv.org/abs/2504.11759">Bringing Closure to FDR Control: Beating the e-Benjamini&ndash;Hochberg Procedure</a>.</p>
+</main>
+<footer>
+  <a href="https://github.com/microprediction/brownianbandit">Source</a> &middot;
+  Maintained by <a href="https://github.com/microprediction">Peter Cotton</a>.
+</footer>
+</body>
+</html>

@@ -152,6 +152,8 @@ biased plug-in extrapolation with a two-parameter posterior expectation
 (experiment scripts live in the
 [winning repo](https://github.com/microprediction/winning/tree/main/research/cavity_calculus/exp2_passk)).
 
+A related working note, [*Agentic Asset Pricing and Brownian Races*](https://brownianbandit.microprediction.org/agentic_asset_pricing.html), connects optimal research allocation to anytime-valid e-value certification. It explains why the discovery-count objective can exhibit complementarities absent from the expected-maximum race, and proposes a budgeted fixed-cohort extension.
+
 ## Tests
 
 `pytest -q` runs checks that can fail for the right reason: the

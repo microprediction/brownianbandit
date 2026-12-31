@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfolio Wavefronts &mdash; Learning Alpha and Dependence</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">brownianbandit</a>
+    <nav>
+      <a href="./index.html">Home</a>
+      <a href="./demos.html">Demos</a>
+      <a href="./applications.html">Applications</a>
+      <a href="./papers.html">Papers</a>
+      <a href="./bibliography.html">Bibliography</a>
+      <a href="https://github.com/microprediction/brownianbandit">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Portfolio Wavefronts</h1>
+  <p class="subtitle">Working note &middot; December 2026 &middot; Budgeted learning of alpha and dependence</p>
+  <p class="lead">A quantitative research allocator is not looking for the
+    single best strategy, nor merely for the largest number of significant
+    predictors. It is learning the mean and covariance structure of a
+    portfolio that does not yet exist. Research that clarifies dependence can
+    be as valuable as research that clarifies mean returns.</p>
+  <p>This note extends the question in
+    <a href="./agentic_asset_pricing.html">Agentic Asset Pricing and Brownian Races</a>.
+    It gives exact finite examples, not evidence of a trading edge or
+    an extension already solved by the Brownian mean-field package.</p>
+
+  <h2>1. Pivotal value becomes residual alpha</h2>
+  <p>For known mean vector $\mu$ and positive-definite covariance $\Sigma$,
+    the unconstrained maximum squared Sharpe is $J=\mu^\top\Sigma^{-1}\mu$.
+    Adding a candidate with mean $m$, variance $v$ and covariances $c$
+    changes the value by the Schur complement identity</p>
+  <div class="equation-card">
+    $$\Delta J=\frac{(m-c^\top\Sigma^{-1}\mu)^2}
+                     {v-c^\top\Sigma^{-1}c}.$$
+  </div>
+  <p>With a positively oriented new candidate and unrestricted incumbent
+    weights, replace the numerator by the square of the positive part.
+    This is the marginal value for known moments and frictionless
+    optimization, not an estimate of the value of another research hour.
+    In particular, high correlation does not automatically imply low
+    value: a large residual mean relative to residual risk is useful even
+    when marginal correlation is high. Nearly singular estimates also
+    demand regularization.</p>
+
+  <h2>2. Learn the portfolio, not its oracle value</h2>
+  <p>Let $\theta$ specify the unknown means and covariance, and let
+    $\Pi_t$ be the posterior given the research ledger. For a feasible
+    portfolio $w$ define a state-dependent quadratic payoff
+    $g(w,\theta)=2w^\top\mu(\theta)-w^\top\Sigma(\theta)w$.
+    At deployment, the investor chooses weights using available
+    information, not the latent truth. The Bayes terminal objective is</p>
+  <div class="equation-card">
+    $$G(\Pi)=\max_{w\in\mathcal W}
+        \{2w^\top\bar\mu-w^\top\bar\Sigma w\},\quad
+    \bar\mu=\mathbb E_\Pi[\mu],\quad
+    \bar\Sigma=\mathbb E_\Pi[\Sigma].$$
+  </div>
+  <p>Without constraints, this is
+    $\bar\mu^\top\bar\Sigma^{-1}\bar\mu$, not
+    $\mathbb E_\Pi[\mu^\top\Sigma^{-1}\mu]$. The latter grants the investor
+    knowledge of the hidden parameters. This note uses expected
+    conditional covariance as part of a fixed statewise utility. A
+    different predictive-risk objective would use
+    $\bar\Sigma+\operatorname{Cov}_\Pi(\mu)$; it should not be silently
+    substituted into the experiment below.</p>
+  <p>At a research decision, an action $a$ costs $c_a$ and produces an
+    observation $Y_a$ from a specified likelihood, yielding posterior
+    $\Pi^{a,Y_a}$. A hard remaining budget $b$ gives the Bellman equation</p>
+  <div class="equation-card">
+    $$V(\Pi,b)=\max\left\{G(\Pi),
+      \max_{a:c_a\le b}\mathbb E_\Pi[
+      V(\Pi^{a,Y_a},b-c_a)]\right\}.$$
+  </div>
+  <p>Assay costs are positive. The value of an observation is determined
+    by the portfolio decision it can improve, not by entropy reduction
+    alone. Actions can include evaluating one predictor's returns,
+    jointly evaluating two predictors on matched scenarios, or measuring
+    a shared exposure. Candidate generation, irreversible retirement,
+    calendar time and observation availability could be added as state
+    and action constraints. They are not modeled in the finite examples.</p>
+
+  <h2>3. Dependence information is not generally submodular</h2>
+  <p>Take three candidates of known mean and unit variance, all with
+    standalone Sharpe one. Each has an independent equiprobable binary
+    mechanism label. Same-label returns have correlation 0.9, and
+    different-label returns have correlation zero. These covariance
+    matrices are positive definite: they are generated by two independent
+    unit-variance factors and independent residuals of variance 0.1.
+    Deploy at most two candidates. Learning a label costs one unit and
+    reveals it exactly.</p>
+  <p>Without information, any pair has posterior mean correlation 0.45,
+    so its optimal squared Sharpe is $2/1.45$. Observing a single label
+    leaves every pair's posterior mean correlation unchanged. Observing
+    two labels gives probability one half of a known uncorrelated pair;
+    otherwise an untested candidate still offers mean correlation 0.45.
+    Hence</p>
+  <div class="equation-card">
+    $$G_0=G_1=\frac{2}{1.45},\qquad
+    \mathbb E[G_2]=\tfrac12\,2+\tfrac12\frac{2}{1.45}.$$
+  </div>
+  <p>After observing all three, with probability three quarters there is a
+    mixed-label pair and with probability one quarter all have the same
+    label. This gives $\mathbb E[G_3]=\tfrac34\,2+\tfrac14(2/1.9)$.</p>
+  <div class="table-wrap"><table class="impl">
+    <thead><tr><th>Labels acquired</th><th>Expected terminal value</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>1.379310</td></tr>
+      <tr><td>1</td><td>1.379310</td></tr>
+      <tr><td>2</td><td>1.689655</td></tr>
+      <tr><td>3</td><td>1.763158</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Counterexample:</strong> the expected value as a function
+    of the set of purchased label assays is not submodular. An assay has
+    zero marginal value before any other assay, but positive marginal
+    value after one. This is a failure of diminishing returns in
+    information acquisition itself, separate from the e-closure
+    complementarity in the preceding note. A myopic allocator with a
+    positive marginal cost can stop too soon. If a direct pairwise assay
+    were available cheaply, it could resolve the same ambiguity; the
+    action menu matters.</p>
+
+  <h2>4. Exact joint mean and loading allocation</h2>
+  <p>Now use a known unit-Sharpe incumbent and three candidates. The
+    incumbent return has mean and variance one. Conditional on latent
+    parameters, candidate $i$ has return
+    $R_i=\mu_i+\beta_i(R_0-1)+\sqrt{1-\beta_i^2}\,\epsilon_i$,
+    with independent unit-variance residuals independent of the incumbent.
+    Each candidate therefore has conditional variance one; pairwise
+    conditional covariance is $\beta_i\beta_j$. All six binary latent
+    parameters are independent. Each unit-cost assay reveals one
+    parameter exactly. The high mean has prior probability one half.</p>
+  <div class="table-wrap"><table class="impl">
+    <thead><tr><th>Candidate</th><th>Low/high mean</th><th>Low/high loading</th><th>Probability high loading</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>0.65 / 1.25</td><td>0 / 0.85</td><td>0.80</td></tr>
+      <tr><td>B</td><td>0.25 / 0.75</td><td>0 / 0.85</td><td>0.35</td></tr>
+      <tr><td>C</td><td>0.15 / 0.55</td><td>0 / 0.85</td><td>0.15</td></tr>
+    </tbody>
+  </table></div>
+  <p>At deployment allow the incumbent an unrestricted weight and at
+    most two positively oriented satellites. In this special independent
+    posterior model, $\bar\Sigma_{0i}=\bar\beta_i$ and
+    $\bar\Sigma_{ij}=\bar\beta_i\bar\beta_j$ for distinct satellites.
+    Residualization against the incumbent therefore diagonalizes their
+    posterior expected covariance. The terminal objective has a useful
+    exact reduction: add the largest two nonnegative residual scores</p>
+  <div class="equation-card">
+    $$G(\Pi)=1+\sum_{\text{top two }i}
+        \frac{(\bar\mu_i-\bar\beta_i)_+^2}{1-\bar\beta_i^2}.$$
+  </div>
+  <p>Even this reduced case needs a policy that decides which parameter
+    of which candidate to learn. The script enumerates all posterior
+    states and solves the finite Bellman recursion exactly (up to
+    floating-point arithmetic). The fixed-schedule benchmark also
+    optimizes final portfolio weights, but chooses all assays before
+    observing any result.</p>
+  <div class="table-wrap"><table class="impl">
+    <thead><tr><th>Assay budget</th><th>Adaptive joint</th><th>Adaptive means only</th><th>Adaptive loadings only</th><th>Best fixed joint schedule</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1.374995</td><td>1.374995</td><td>1.315716</td><td>1.374995</td></tr>
+      <tr><td>2</td><td>1.518455</td><td>1.452239</td><td>1.396872</td><td>1.498645</td></tr>
+      <tr><td>3</td><td>1.622328</td><td>1.482734</td><td>1.446490</td><td>1.622328</td></tr>
+    </tbody>
+  </table></div>
+  <p>With no assays the value is 1.185927. With budget two, the optimal
+    first assay measures A's mean. If it is low, measure <strong>B's
+    loading</strong>; if it is high, measure <strong>A's loading</strong>.
+    The continuation values are respectively 1.212824 and 1.824086.
+    The joint adaptive policy generates about 25% more improvement
+    over the no-assay baseline than the means-only policy and about
+    6% more than the best fixed joint schedule. These are deliberately
+    small constructed examples, not calibrated estimates of the value
+    of real research.</p>
+  <p>Reproduce with
+    <code>python examples/portfolio_wavefront.py</code>
+    (<a href="https://github.com/microprediction/brownianbandit/blob/main/examples/portfolio_wavefront.py">source</a>).
+    The script checks positive definiteness and the Schur reduction in
+    all 729 possible partial-information states, the optimal contingent
+    decisions, and the dominance of the joint policy over restricted
+    policies.</p>
+
+  <h2>5. Noisy research and pairwise information</h2>
+  <p>Perfect one-shot assays are a simplification. Consider a second
+    finite benchmark in which the three candidate means and the three
+    mechanism labels are latent binary variables. Use the mean levels
+    and probabilities of high states in the table above, but interpret
+    the high loading flag instead as membership in the incumbent's
+    mechanism. Conditional correlation is 0.85 for two returns sharing
+    a mechanism (including the incumbent) and zero otherwise. A model
+    with two independent common factors and idiosyncratic variance
+    0.15 generates positive-definite conditional covariance matrices.
+    Unlike the previous benchmark, two candidates outside the incumbent
+    mechanism can be highly correlated with each other.</p>
+  <p>Research can buy one of three binary mean assays (80% accuracy) or
+    six binary same-mechanism assays on pairs drawn from the incumbent
+    and the three candidates (85% accuracy). An assay can be repeated,
+    and outcomes are independent conditional on the latent state, not
+    necessarily marginally independent. These are stylized likelihoods,
+    not empirical estimates of the accuracy of market backtests.
+    The posterior is a distribution on 64 states; the observation
+    counts suffice for exact Bayes updates. Deployment utility is again
+    computed using posterior mean conditional covariance, an
+    unrestricted incumbent, and at most two nonnegative satellite weights.
+    We solve the Bellman recursion by enumerating observation-count states.</p>
+  <div class="table-wrap"><table class="impl">
+    <thead><tr><th>Budget</th><th>Full adaptive</th><th>Means only</th><th>Correlation only</th><th>No satellite-pair assays</th><th>Myopic</th><th>Two-step lookahead</th><th>Best fixed</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1.224300</td><td>1.224300</td><td>1.219864</td><td>1.224300</td><td>1.224300</td><td>1.224300</td><td>1.224300</td></tr>
+      <tr><td>2</td><td>1.294646</td><td>1.256066</td><td>1.263405</td><td>1.283273</td><td>1.294646</td><td>1.294646</td><td>1.283273</td></tr>
+      <tr><td>3</td><td>1.344799</td><td>1.293763</td><td>1.291100</td><td>1.342117</td><td>1.332639</td><td>1.344799</td><td>1.322865</td></tr>
+      <tr><td>4</td><td>1.387376</td><td>1.313483</td><td>1.311291</td><td>1.382926</td><td>1.377381</td><td>1.386015</td><td>1.352807</td></tr>
+    </tbody>
+  </table></div>
+  <p>No-research utility is 1.157214. The two-step policy replans
+    after every observation using at most two remaining steps.
+    The fixed policy can repeat assays but commits to its entire
+    schedule before seeing any outcomes; portfolio deployment is
+    posterior-optimal under all policies. "No satellite-pair assays"
+    permits all means and incumbent-to-satellite assays but not direct
+    comparison of two satellites.</p>
+  <p><strong>Three observations.</strong> With budget two, the full
+    policy begins with A's mean. If the noisy observation says low,
+    it measures the incumbent&ndash;B relationship; if high, it measures
+    the A&ndash;B relationship directly. At budget three, the initial
+    action switches to the incumbent&ndash;A correlation, even though
+    a one-step policy starts with A's mean. Finally, at budget four,
+    two-step lookahead captures more than 99% of the full policy's
+    improvement over the no-research baseline. That is an example,
+    not a performance guarantee for larger problems.</p>
+  <p>The full policy's improvement over the no-research baseline at
+    budget two is 39% larger than the means-only policy's improvement.
+    Removing satellite-pair assays reduces the improvement by about
+    8%. These results show why an allocator's action space should
+    potentially include experiments on <em>relationships</em>, not
+    only individual research trajectories. They also show that the
+    preferred experiment depends on how much budget remains.</p>
+  <p>Reproduce with <code>python examples/noisy_portfolio_wavefront.py</code>
+    (<a href="https://github.com/microprediction/brownianbandit/blob/main/examples/noisy_portfolio_wavefront.py">source</a>).
+    The script checks the optimal contingent actions, compares
+    the Schur calculation with direct portfolio solves at the
+    initial and one-assay posteriors, and verifies the strict
+    advantage of three-step planning over the myopic policy in
+    this model. A next step is to replace binary assays by actual
+    univariate and paired observations of returns or economic outcomes.
+    This requires modeling shared sample availability and observation
+    costs: if all candidates already have synchronized returns, a
+    separate correlation assay may be artificial.</p>
+
+  <h2>6. Towards a stochastic portfolio wavefront</h2>
+  <p>The toy model deliberately makes the posterior separable. A more
+    useful model would have unknown factors, shared mechanisms, noisy
+    means and uncertain pairwise dependence. With factor loadings $B$
+    and conditional covariance $BB^\top+D$, use
+    $\mathbb E_\Pi[BB^\top+D]$, not simply
+    $\mathbb E_\Pi[B]\mathbb E_\Pi[B]^\top+\mathbb E_\Pi[D]$.
+    Posterior loading dependence can itself produce cross-covariance.
+    A candidate's value of further investigation can then depend on
+    which other candidates are being investigated, even after fixing
+    the number of deployment slots.</p>
+  <p>One continuous research-effort model uses a hidden parameter
+    $\theta$ and observation channels
+    $dY_a=h_a(\theta)u_a\,dt+\sqrt{u_a}\,dW_a$, with predictable
+    nonnegative effort rates $u_a$ and cost
+    $db=-\sum_a c_a u_a\,dt$. Here $a$ may index a pair or a cluster,
+    not just a single research agent. For conditionally independent
+    observation noises, the posterior diffusion generator contributed
+    by action $a$ is linear in $u_a$. For a finite latent-state prior
+    with posterior probabilities $p_k$ and scalar signals $h_{ak}$,
+    the unit-effort diffusion direction is
+    $q_{ak}(p)=p_k(h_{ak}-\sum_jp_jh_{aj})$.
+    In the interior, a smooth value function has marginal continuation
+    value of effort</p>
+  <div class="equation-card">
+    $$\tfrac12 q_a(p)^\top D_p^2 V\,q_a(p)-c_a\,\partial_b V.$$
+  </div>
+  <p>This is a formal HJB expression, not a proved wavefront
+    characterization. With bounded effort, the candidate research
+    channel is worth activating when its contribution beats the
+    opportunity cost, subject to shared capacity constraints. Pairwise
+    channels can be pivotal; with correlated observation noise the
+    generator changes. Unlike the existing scalar obstacle problem,
+    this surface lives on posterior beliefs and remaining budget.
+    A practical next experiment is a larger latent-cluster model with
+    noisy return observations, comparing approximate short-lookahead
+    policies against the finite benchmark in Section 5.
+    Compare terminal portfolio utility on independent scenarios,
+    alongside cost, incremental alpha and diversity. Certification
+    requires a separate, genuinely fresh, preregistered evaluation.</p>
+</main>
+<footer>
+  <a href="https://github.com/microprediction/brownianbandit">Source</a> &middot;
+  Maintained by <a href="https://github.com/microprediction">Peter Cotton</a>.
+</footer>
+</body>
+</html>

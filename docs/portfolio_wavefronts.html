@@ -34,7 +34,7 @@
     be as valuable as research that clarifies mean returns.</p>
   <p>This note extends the question in
     <a href="./agentic_asset_pricing.html">Agentic Asset Pricing and Brownian Races</a>.
-    It gives two exact finite examples, not evidence of a trading edge or
+    It gives exact finite examples, not evidence of a trading edge or
     an extension already solved by the Brownian mean-field package.</p>
 
   <h2>1. Pivotal value becomes residual alpha</h2>
@@ -193,7 +193,74 @@
     decisions, and the dominance of the joint policy over restricted
     policies.</p>
 
-  <h2>5. Towards a stochastic portfolio wavefront</h2>
+  <h2>5. Noisy research and pairwise information</h2>
+  <p>Perfect one-shot assays are a simplification. Consider a second
+    finite benchmark in which the three candidate means and the three
+    mechanism labels are latent binary variables. Use the mean levels
+    and probabilities of high states in the table above, but interpret
+    the high loading flag instead as membership in the incumbent's
+    mechanism. Conditional correlation is 0.85 for two returns sharing
+    a mechanism (including the incumbent) and zero otherwise. A model
+    with two independent common factors and idiosyncratic variance
+    0.15 generates positive-definite conditional covariance matrices.
+    Unlike the previous benchmark, two candidates outside the incumbent
+    mechanism can be highly correlated with each other.</p>
+  <p>Research can buy one of three binary mean assays (80% accuracy) or
+    six binary same-mechanism assays on pairs drawn from the incumbent
+    and the three candidates (85% accuracy). An assay can be repeated,
+    and outcomes are independent conditional on the latent state, not
+    necessarily marginally independent. These are stylized likelihoods,
+    not empirical estimates of the accuracy of market backtests.
+    The posterior is a distribution on 64 states; the observation
+    counts suffice for exact Bayes updates. Deployment utility is again
+    computed using posterior mean conditional covariance, an
+    unrestricted incumbent, and at most two nonnegative satellite weights.
+    We solve the Bellman recursion by enumerating observation-count states.</p>
+  <div class="table-wrap"><table class="impl">
+    <thead><tr><th>Budget</th><th>Full adaptive</th><th>Means only</th><th>Correlation only</th><th>No satellite-pair assays</th><th>Myopic</th><th>Two-step lookahead</th><th>Best fixed</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1.224300</td><td>1.224300</td><td>1.219864</td><td>1.224300</td><td>1.224300</td><td>1.224300</td><td>1.224300</td></tr>
+      <tr><td>2</td><td>1.294646</td><td>1.256066</td><td>1.263405</td><td>1.283273</td><td>1.294646</td><td>1.294646</td><td>1.283273</td></tr>
+      <tr><td>3</td><td>1.344799</td><td>1.293763</td><td>1.291100</td><td>1.342117</td><td>1.332639</td><td>1.344799</td><td>1.322865</td></tr>
+      <tr><td>4</td><td>1.387376</td><td>1.313483</td><td>1.311291</td><td>1.382926</td><td>1.377381</td><td>1.386015</td><td>1.352807</td></tr>
+    </tbody>
+  </table></div>
+  <p>No-research utility is 1.157214. The two-step policy replans
+    after every observation using at most two remaining steps.
+    The fixed policy can repeat assays but commits to its entire
+    schedule before seeing any outcomes; portfolio deployment is
+    posterior-optimal under all policies. "No satellite-pair assays"
+    permits all means and incumbent-to-satellite assays but not direct
+    comparison of two satellites.</p>
+  <p><strong>Three observations.</strong> With budget two, the full
+    policy begins with A's mean. If the noisy observation says low,
+    it measures the incumbent&ndash;B relationship; if high, it measures
+    the A&ndash;B relationship directly. At budget three, the initial
+    action switches to the incumbent&ndash;A correlation, even though
+    a one-step policy starts with A's mean. Finally, at budget four,
+    two-step lookahead captures more than 99% of the full policy's
+    improvement over the no-research baseline. That is an example,
+    not a performance guarantee for larger problems.</p>
+  <p>The full policy's improvement over the no-research baseline at
+    budget two is 39% larger than the means-only policy's improvement.
+    Removing satellite-pair assays reduces the improvement by about
+    8%. These results show why an allocator's action space should
+    potentially include experiments on <em>relationships</em>, not
+    only individual research trajectories. They also show that the
+    preferred experiment depends on how much budget remains.</p>
+  <p>Reproduce with <code>python examples/noisy_portfolio_wavefront.py</code>
+    (<a href="https://github.com/microprediction/brownianbandit/blob/main/examples/noisy_portfolio_wavefront.py">source</a>).
+    The script checks the optimal contingent actions, compares
+    the Schur calculation with direct portfolio solves at the
+    initial and one-assay posteriors, and verifies the strict
+    advantage of three-step planning over the myopic policy in
+    this model. A next step is to replace binary assays by actual
+    univariate and paired observations of returns or economic outcomes.
+    This requires modeling shared sample availability and observation
+    costs: if all candidates already have synchronized returns, a
+    separate correlation assay may be artificial.</p>
+
+  <h2>6. Towards a stochastic portfolio wavefront</h2>
   <p>The toy model deliberately makes the posterior separable. A more
     useful model would have unknown factors, shared mechanisms, noisy
     means and uncertain pairwise dependence. With factor loadings $B$
@@ -227,9 +294,9 @@
     channels can be pivotal; with correlated observation noise the
     generator changes. Unlike the existing scalar obstacle problem,
     this surface lives on posterior beliefs and remaining budget.
-    A practical next experiment is a noisy latent-cluster model with
-    known truth, comparing mean-only research, myopic value of
-    information, short-lookahead research and a small exact benchmark.
+    A practical next experiment is a larger latent-cluster model with
+    noisy return observations, comparing approximate short-lookahead
+    policies against the finite benchmark in Section 5.
     Compare terminal portfolio utility on independent scenarios,
     alongside cost, incremental alpha and diversity. Certification
     requires a separate, genuinely fresh, preregistered evaluation.</p>
